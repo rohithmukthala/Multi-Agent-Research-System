@@ -1,0 +1,30 @@
+version: "3.9"
+
+# Use this if you want to run FastAPI alongside your existing n8n container.
+# Your n8n is already running standalone on the bridge network (172.17.0.2:5678).
+#
+# Networking reality:
+#   n8n  (Docker)  → FastAPI (host):  http://host.docker.internal:8000
+#   FastAPI (host) → n8n  (Docker):   http://localhost:5678   (port is bound to host)
+#
+# If you start FastAPI via docker-compose instead of bare uvicorn, use this file.
+# Otherwise just run: uvicorn main:app --reload --port 8000  from backend/
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    extra_hosts:
+      # Allows the backend container to reach n8n by hostname if needed
+      - "n8n-host:172.17.0.2"
+    networks:
+      - research_net
+
+networks:
+  research_net:
+    driver: bridge
